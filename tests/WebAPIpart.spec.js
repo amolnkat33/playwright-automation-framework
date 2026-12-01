@@ -1,30 +1,23 @@
 const { test, expect, request } = require('@playwright/test');
+const { APIUtils } = require('./utiles/APIUtils');
 
-let apiContext;
 let token;
 
 test.beforeAll(async () => {
 
-    apiContext = await request.newContext();
+    const apiContext = await request.newContext();
 
-    const loginResponse = await apiContext.post(
-        'https://rahulshettyacademy.com/api/ecom/auth/login',
-        {
-            data: {
-                userEmail: "amolnikat33@gmail.com",
-                userPassword: "Daku@123"
-            }
-        }
-    );
+    const loginPayload = {
+        userEmail: "amolnikat33@gmail.com",
+        userPassword: "Daku@123"
+    };
 
-    expect(loginResponse.ok()).toBeTruthy();
+    const apiUtils = new APIUtils(apiContext, loginPayload);
 
-    const responseBody = await loginResponse.json();
-    token = responseBody.token;
+    token = await apiUtils.getToken();
 
-    console.log("Token :", token);
-
-}); // beforeAll closed here
+    console.log("Token =>", token);
+});
 
 test('Verify the UI Controls', async ({ page }) => {
 
@@ -36,12 +29,13 @@ test('Verify the UI Controls', async ({ page }) => {
         'https://rahulshettyacademy.com/client/#/dashboard'
     );
 
-    const titles = await page.locator('.card-body b').allTextContents();
+    const titles = await page.locator('.card-body b')
+        .allTextContents();
 
-    console.log("All titles => ", titles);
+    console.log(titles);
 
-    await page.locator('#sidebar').getByText('fashion').click();
-
-   
-
+    await page.locator('#sidebar')
+        .getByText('fashion')
+        .first()
+        .click();
 });
