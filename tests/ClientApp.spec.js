@@ -1,13 +1,24 @@
-const {test, expect}=require('@playwright/test');
+const { test, expect } = require('@playwright/test');
+const { PageObjectManager } = require('../pageObjects/PageManger');
 
-test.only('Verify the product tilte',async ({page})=>
-    {
-        await page.goto("https://rahulshettyacademy.com/client/#/auth/login");
-        await page.locator("#userEmail").fill("amolnikat33@gmail.com");
-        await page.locator("#userPassword").fill("Daku@123");
-        await page.locator("[value='Login']").click();
-        await page.waitForLoadState('networkidle'); //wait still loaded
-        const title= await page.locator(".card-body b").allTextContents();
-        console.log("all title is::>" +title);
+const testData = JSON.parse(JSON.stringify(require("../utiles/placeorderTestData.json")));
 
-    })
+test.only('Verify the product title', async ({ page }) => {
+
+    const username = testData.username;
+    const password = testData.password;
+
+    const pageObjectManager = new PageObjectManager(page);
+
+    const loginPage = pageObjectManager.getLoginPage();
+
+    await loginPage.goto();
+    await loginPage.validLogin(username, password);
+
+    await page.waitForLoadState('networkidle');
+
+    const titles = await page.locator(".card-body b").allTextContents();
+
+    console.log("All Titles => ", titles);
+
+});
